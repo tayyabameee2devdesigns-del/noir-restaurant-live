@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOIR — Fine Cuisine</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Raleway:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --gold:#c9a84c;
+    --gold-light:#e8d5a3;
+    --gold-dim:#7a6030;
+    --black:#0a0806;
+    --dark:#100e0b;
+    --surface:#161310;
+    --surface2:#1e1a15;
+    --text:#e8e0d0;
+    --muted:#8a7f6e;
+    --border:rgba(201,168,76,0.15);
+  }
+  html{scroll-behavior:smooth}
+  body{background:var(--black);color:var(--text);font-family:'Raleway',sans-serif;font-weight:300;overflow-x:hidden;cursor:none}
+
+  .cursor{position:fixed;width:8px;height:8px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:width .3s,height .3s,opacity .3s}
+  .cursor-ring{position:fixed;width:32px;height:32px;border:1px solid rgba(201,168,76,0.5);border-radius:50%;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:all .15s ease}
+
+  ::-webkit-scrollbar{width:2px}
+  ::-webkit-scrollbar-track{background:var(--black)}
+  ::-webkit-scrollbar-thumb{background:var(--gold-dim)}
+
+  /* NAV */
+  nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:28px 60px;display:flex;align-items:center;justify-content:space-between;transition:background .4s,padding .4s}
+  nav.scrolled{background:rgba(10,8,6,0.95);backdrop-filter:blur(20px);padding:18px 60px;border-bottom:1px solid var(--border)}
+  .nav-logo{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;letter-spacing:8px;color:var(--gold);text-decoration:none}
+  .nav-links{display:flex;gap:40px;list-style:none}
+  .nav-links a{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);text-decoration:none;transition:color .3s}
+  .nav-links a:hover{color:var(--gold)}
+  .nav-reserve{font-size:10px;letter-spacing:3px;text-transform:uppercase;border:1px solid var(--gold);color:var(--gold);padding:10px 24px;text-decoration:none;transition:all .3s}
+  .nav-reserve:hover{background:var(--gold);color:var(--black)}
+
+  /* HERO */
+  .hero{height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+  .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 50%,rgba(201,168,76,0.06) 0%,transparent 60%),radial-gradient(ellipse at 70% 80%,rgba(201,168,76,0.04) 0%,transparent 50%)}
+  .hero-lines{position:absolute;inset:0;overflow:hidden;opacity:.4}
+  .hero-lines::before{content:'';position:absolute;top:0;left:50%;width:1px;height:100%;background:linear-gradient(to bottom,transparent,var(--gold-dim),transparent)}
+  .hero-lines::after{content:'';position:absolute;top:50%;left:0;width:100%;height:1px;background:linear-gradient(to right,transparent,var(--gold-dim),transparent)}
+  .hero-content{text-align:center;position:relative;z-index:2;padding:0 20px}
+  .hero-eyebrow{font-size:10px;letter-spacing:6px;text-transform:uppercase;color:var(--gold);margin-bottom:30px;opacity:0;animation:fadeUp .8s .3s forwards}
+  .hero-title{font-family:'Cormorant Garamond',serif;font-size:clamp(80px,15vw,160px);font-weight:300;line-height:.9;letter-spacing:-2px;color:var(--text);opacity:0;animation:fadeUp .8s .5s forwards}
+  .hero-title em{font-style:italic;color:var(--gold)}
+  .hero-sub{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-top:30px;opacity:0;animation:fadeUp .8s .7s forwards}
+  .hero-cta{margin-top:60px;opacity:0;animation:fadeUp .8s .9s forwards;display:flex;gap:20px;justify-content:center;flex-wrap:wrap}
+  .btn-primary{font-size:10px;letter-spacing:3px;text-transform:uppercase;background:var(--gold);color:var(--black);padding:16px 40px;text-decoration:none;transition:all .3s;font-weight:600}
+  .btn-primary:hover{background:var(--gold-light)}
+  .btn-ghost{font-size:10px;letter-spacing:3px;text-transform:uppercase;border:1px solid rgba(201,168,76,0.4);color:var(--text);padding:16px 40px;text-decoration:none;transition:all .3s}
+  .btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+  .hero-scroll{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--muted);font-size:9px;letter-spacing:3px;text-transform:uppercase;opacity:0;animation:fadeUp .8s 1.2s forwards}
+  .scroll-line{width:1px;height:60px;background:linear-gradient(to bottom,var(--gold-dim),transparent);animation:scrollAnim 2s infinite}
+
+  /* ABOUT */
+  .about{padding:140px 60px;display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center;max-width:1200px;margin:0 auto}
+  .about-tag{font-size:9px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+  .about-title{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,4vw,56px);font-weight:300;line-height:1.2;margin-bottom:30px}
+  .about-title em{font-style:italic;color:var(--gold)}
+  .about-text{color:var(--muted);font-size:14px;line-height:2;margin-bottom:20px}
+  .about-line{width:40px;height:1px;background:var(--gold);margin:30px 0}
+  .about-stats{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+  .stat-num{font-family:'Cormorant Garamond',serif;font-size:48px;font-weight:300;color:var(--gold)}
+  .stat-label{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:4px}
+  .about-visual{position:relative}
+  .about-img-frame{aspect-ratio:3/4;background:var(--surface2);border:1px solid var(--border);position:relative;overflow:hidden}
+  .about-img-frame::before{content:'';position:absolute;inset:20px;border:1px solid var(--border);z-index:1}
+  .about-img-inner{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+  .plate-art{width:200px;height:200px;position:relative}
+  .plate-ring{position:absolute;inset:0;border-radius:50%;border:1px solid rgba(201,168,76,0.2)}
+  .plate-ring:nth-child(2){inset:20px;border-color:rgba(201,168,76,0.3)}
+  .plate-ring:nth-child(3){inset:40px;border-color:rgba(201,168,76,0.4)}
+  .plate-center{position:absolute;inset:60px;border-radius:50%;background:var(--surface);border:1px solid var(--gold-dim);display:flex;align-items:center;justify-content:center}
+  .plate-symbol{font-family:'Cormorant Garamond',serif;font-size:32px;color:var(--gold);font-style:italic}
+  .about-badge{position:absolute;bottom:-20px;right:-20px;width:120px;height:120px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;flex-direction:column}
+  .badge-text{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--black);font-weight:600;text-align:center;line-height:1.6}
+
+  /* DIVIDER */
+  .divider{display:flex;align-items:center;gap:30px;padding:0 60px;margin:20px 0}
+  .div-line{flex:1;height:1px;background:var(--border)}
+  .div-diamond{width:6px;height:6px;background:var(--gold);transform:rotate(45deg);flex-shrink:0}
+
+  /* MENU */
+  .menu-section{padding:120px 60px;max-width:1200px;margin:0 auto}
+  .section-header{text-align:center;margin-bottom:80px}
+  .section-tag{font-size:9px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+  .section-title{font-family:'Cormorant Garamond',serif;font-size:clamp(36px,4vw,56px);font-weight:300;line-height:1.2}
+  .section-title em{font-style:italic;color:var(--gold)}
+  .menu-tabs{display:flex;justify-content:center;gap:0;margin-bottom:60px;border:1px solid var(--border);flex-wrap:wrap}
+  .menu-tab{font-size:9px;letter-spacing:3px;text-transform:uppercase;padding:14px 30px;color:var(--muted);cursor:pointer;transition:all .3s;border:none;background:transparent;font-family:'Raleway',sans-serif;font-weight:400}
+  .menu-tab.active,.menu-tab:hover{background:var(--gold);color:var(--black)}
+  .menu-panel{display:none}
+  .menu-panel.active{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+  .menu-item{padding:30px;background:var(--surface);border:1px solid var(--border);transition:all .3s;cursor:pointer}
+  .menu-item:hover{background:var(--surface2);border-color:rgba(201,168,76,0.3)}
+  .menu-item-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:12px}
+  .menu-item-name{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;line-height:1.3}
+  .menu-item-price{font-family:'Cormorant Garamond',serif;font-size:20px;color:var(--gold);white-space:nowrap}
+  .menu-item-desc{font-size:12px;color:var(--muted);line-height:1.8}
+  .menu-item-tag{display:inline-block;font-size:8px;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--border);color:var(--muted);padding:3px 8px;margin-top:12px}
+
+  /* EXPERIENCE */
+  .experience{background:var(--surface);padding:120px 60px;position:relative;overflow:hidden}
+  .exp-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 100% 50%,rgba(201,168,76,0.04) 0%,transparent 60%)}
+  .exp-inner{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:center;position:relative;z-index:2}
+  .exp-cards{display:flex;flex-direction:column;gap:20px}
+  .exp-card{padding:30px;border:1px solid var(--border);background:var(--black);transition:all .3s}
+  .exp-card:hover{border-color:rgba(201,168,76,0.4);transform:translateX(8px)}
+  .exp-card-icon{width:36px;height:36px;border:1px solid var(--gold-dim);display:flex;align-items:center;justify-content:center;margin-bottom:16px}
+  .exp-icon-inner{width:12px;height:12px;background:var(--gold);transform:rotate(45deg)}
+  .exp-card-title{font-family:'Cormorant Garamond',serif;font-size:20px;margin-bottom:8px}
+  .exp-card-text{font-size:12px;color:var(--muted);line-height:1.8}
+
+  /* GALLERY */
+  .gallery-grid{display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:200px 200px;gap:4px;max-width:1400px;margin:0 auto}
+  .gallery-item{background:var(--surface2);overflow:hidden;position:relative;cursor:pointer}
+  .gallery-item:first-child{grid-column:span 2;grid-row:span 2}
+  .gallery-item:hover .gallery-overlay{opacity:1}
+  .gallery-content{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--muted);font-size:18px;position:relative}
+  .gallery-deco{position:absolute;inset:16px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+  .gallery-deco-text{font-size:11px;letter-spacing:2px;color:var(--muted);font-family:'Raleway',sans-serif;font-style:normal;font-weight:300}
+  .gallery-overlay{position:absolute;inset:0;background:rgba(201,168,76,0.1);opacity:0;transition:opacity .3s;border:1px solid rgba(201,168,76,0.3)}
+
+  /* TESTIMONIALS */
+  .testimonials{padding:120px 60px;background:var(--surface);position:relative}
+  .testi-inner{max-width:900px;margin:0 auto;text-align:center}
+  .testi-quote{font-family:'Cormorant Garamond',serif;font-size:clamp(20px,3vw,34px);font-style:italic;font-weight:300;line-height:1.6;color:var(--text);margin:40px 0 30px;transition:opacity .5s}
+  .testi-author{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);transition:opacity .5s}
+  .testi-stars{display:flex;justify-content:center;gap:6px;margin-top:20px}
+  .star{width:8px;height:8px;background:var(--gold);transform:rotate(45deg)}
+  .testi-nav{display:flex;justify-content:center;gap:12px;margin-top:40px}
+  .testi-dot{width:6px;height:6px;background:var(--surface2);cursor:pointer;transition:all .3s;transform:rotate(45deg)}
+  .testi-dot.active{background:var(--gold)}
+  .testi-arrows{display:flex;gap:16px;justify-content:center;margin-top:24px}
+  .testi-arrow{width:40px;height:40px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .3s;background:transparent;color:var(--muted);font-size:16px;font-family:'Raleway',sans-serif}
+  .testi-arrow:hover{border-color:var(--gold);color:var(--gold)}
+
+  /* HOURS */
+  .hours{padding:100px 60px;max-width:800px;margin:0 auto;text-align:center}
+  .hours-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--border);margin-top:60px}
+  .hours-cell{background:var(--black);padding:40px 30px;text-align:center}
+  .hours-day{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:16px}
+  .hours-time{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:var(--text)}
+  .hours-closed{font-family:'Cormorant Garamond',serif;font-size:18px;font-style:italic;color:var(--gold-dim)}
+
+  /* RESERVATIONS */
+  .reservations{padding:120px 60px;max-width:800px;margin:0 auto;text-align:center}
+  .res-subtitle{font-size:13px;color:var(--muted);margin:20px 0 60px;line-height:2}
+  .res-form{display:grid;grid-template-columns:1fr 1fr;gap:16px;text-align:left}
+  .res-form-full{grid-column:1/-1}
+  .field-label{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:10px}
+  .field-input{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);font-family:'Raleway',sans-serif;font-size:13px;font-weight:300;padding:16px 20px;outline:none;transition:border .3s;-webkit-appearance:none;appearance:none}
+  .field-input:focus{border-color:rgba(201,168,76,0.5)}
+  .field-input option{background:var(--surface)}
+  textarea.field-input{resize:vertical;min-height:100px}
+  .res-submit{margin-top:30px;width:100%;background:var(--gold);color:var(--black);border:none;font-family:'Raleway',sans-serif;font-size:10px;font-weight:600;letter-spacing:3px;text-transform:uppercase;padding:20px;cursor:pointer;transition:all .3s}
+  .res-submit:hover{background:var(--gold-light)}
+  .res-note{font-size:11px;color:var(--muted);margin-top:20px;letter-spacing:1px}
+
+  /* FOOTER */
+  footer{background:var(--surface);border-top:1px solid var(--border);padding:80px 60px 40px}
+  .footer-top{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:60px;margin-bottom:60px}
+  .footer-brand{font-family:'Cormorant Garamond',serif;font-size:36px;font-weight:300;letter-spacing:6px;color:var(--gold);margin-bottom:20px}
+  .footer-tagline{font-size:12px;color:var(--muted);line-height:2;max-width:280px}
+  .footer-col-title{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--gold);margin-bottom:20px}
+  .footer-links{list-style:none;display:flex;flex-direction:column;gap:12px}
+  .footer-links a{font-size:12px;color:var(--muted);text-decoration:none;transition:color .3s;letter-spacing:1px}
+  .footer-links a:hover{color:var(--text)}
+  .footer-bottom{border-top:1px solid var(--border);padding-top:30px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}
+  .footer-copy{font-size:11px;color:var(--gold-dim);letter-spacing:1px}
+  .footer-social{display:flex;gap:20px}
+  .social-link{width:32px;height:32px;border:1px solid var(--border);display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--muted);font-size:11px;transition:all .3s;font-weight:500}
+  .social-link:hover{border-color:var(--gold);color:var(--gold)}
+
+  /* ANIMATIONS */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes scrollAnim{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity .8s,transform .8s}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:40px;right:40px;background:var(--gold);color:var(--black);padding:16px 28px;font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;z-index:1000;transform:translateY(80px);opacity:0;transition:all .4s;pointer-events:none}
+  .toast.show{transform:translateY(0);opacity:1}
+
+  /* RESPONSIVE */
+  @media(max-width:900px){
+    nav{padding:20px 24px}
+    nav.scrolled{padding:14px 24px}
+    .nav-links{display:none}
+    .about{grid-template-columns:1fr;gap:60px;padding:80px 24px}
+    .about-visual{order:-1}
+    .exp-inner{grid-template-columns:1fr;gap:40px;padding:80px 24px}
+    .experience{padding:80px 0}
+    .menu-section{padding:80px 24px}
+    .menu-panel.active{grid-template-columns:1fr}
+    .footer-top{grid-template-columns:1fr 1fr;gap:40px;padding:0}
+    footer{padding:60px 24px 30px}
+    .reservations{padding:80px 24px}
+    .res-form{grid-template-columns:1fr}
+    .res-form-full{grid-column:1}
+    .hours{padding:60px 24px}
+    .hours-grid{grid-template-columns:1fr}
+    .gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+    .gallery-item:first-child{grid-column:span 2;grid-row:span 1;min-height:200px}
+    .gallery-item{min-height:150px}
+    .testimonials{padding:80px 24px}
+    .divider{padding:0 24px}
+    .hero-cta{flex-direction:column;align-items:center}
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAVIGATION -->
+<nav id="nav">
+  <a href="#home" class="nav-logo">NOIR</a>
+  <ul class="nav-links">
+    <li><a href="#about">Story</a></li>
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#gallery">Gallery</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <a href="#reserve" class="nav-reserve">Reserve a Table</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-bg"></div>
+  <div class="hero-lines"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Est. 2018 &middot; World Fusion Cuisine</p>
+    <h1 class="hero-title">N<em>OI</em>R</h1>
+    <p class="hero-sub">Where the world converges on one table</p>
+    <div class="hero-cta">
+      <a href="#menu" class="btn-primary">Explore Menu</a>
+      <a href="#reserve" class="btn-ghost">Reserve Tonight</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Discover</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" style="background:var(--black)">
+  <div class="about">
+    <div class="reveal">
+      <p class="about-tag">Our Philosophy</p>
+      <h2 class="about-title">Cuisine born<br>from <em>every corner</em><br>of the world</h2>
+      <p class="about-text">At NOIR, we believe the finest meal transcends borders. Our kitchen is a passport — from the spice routes of Morocco to the delicate precision of Kyoto, the smoky soul of Buenos Aires to the sun-drenched coasts of Sicily.</p>
+      <p class="about-text">Each plate tells a journey. Each ingredient, sourced with reverence. Each evening, an occasion that lingers long after the last course.</p>
+      <div class="about-line"></div>
+      <div class="about-stats">
+        <div><div class="stat-num">12</div><div class="stat-label">Culinary Traditions</div></div>
+        <div><div class="stat-num">3</div><div class="stat-label">Michelin Stars</div></div>
+        <div><div class="stat-num">280</div><div class="stat-label">Wine Labels</div></div>
+        <div><div class="stat-num">7</div><div class="stat-label">Years of Excellence</div></div>
+      </div>
+    </div>
+    <div class="about-visual reveal">
+      <div class="about-img-frame">
+        <div class="about-img-inner">
+          <div class="plate-art">
+            <div class="plate-ring"></div>
+            <div class="plate-ring"></div>
+            <div class="plate-ring"></div>
+            <div class="plate-center"><span class="plate-symbol">N</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="about-badge">
+        <div class="badge-text">Michelin<br>&#9733;&#9733;&#9733;<br>2025</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><div class="div-line"></div><div class="div-diamond"></div><div class="div-line"></div></div>
+
+<!-- MENU -->
+<section class="menu-section" id="menu">
+  <div class="section-header reveal">
+    <p class="section-tag">Curated Selection</p>
+    <h2 class="section-title">The <em>Menu</em></h2>
+  </div>
+  <div class="menu-tabs reveal">
+    <button class="menu-tab active" onclick="switchMenu('starters',this)">Starters</button>
+    <button class="menu-tab" onclick="switchMenu('mains',this)">Mains</button>
+    <button class="menu-tab" onclick="switchMenu('desserts',this)">Desserts</button>
+    <button class="menu-tab" onclick="switchMenu('drinks',this)">Drinks</button>
+  </div>
+
+  <div id="starters" class="menu-panel active">
+    <div class="menu-item reveal">
+      <div class="menu-item-top"><span class="menu-item-name">Moroccan Spiced Lamb Kofta</span><span class="menu-item-price">$24</span></div>
+      <p class="menu-item-desc">Harissa yogurt, pomegranate molasses, toasted pine nuts, fresh mint</p>
+      <span class="menu-item-tag">Chef's Selection</span>
+    </div>
+    <div class="menu-item reveal">
+      <div class="menu-item-top"><span class="menu-item-name">Kyoto Miso Soup Consommé</span><span class="menu-item-price">$19</span></div>
+      <p class="menu-item-desc">White miso dashi, truffle oil, hand-pulled tofu, wakame, micro shiso</p>
+      <span class="menu-item-tag">Vegan</span>
+    </div>
+    <div class="menu-item reveal">
+      <div class="menu-item-top"><span class="menu-item-name">Argentine Beef Tartare</span><span class="menu-item-price">$28</span></div>
+      <p class="menu-item-desc">Hand-chopped wagyu, chimichurri, quail egg, shoestring crisps</p>
+      <span class="menu-item-tag">Signature</span>
+    </div>
+    <div class="menu-item reveal">
+      <div class="menu-item-top"><span class="menu-item-name">Sicilian Burrata</span><span class="menu-item-price">$22</span></div>
+      <p class="menu-item-desc">Heirloom tomatoes, aged balsamic, Sicilian pistachios, basil oil</p>
+      <span class="menu-item-tag">Vegetarian</span>
+    </div>
+  </div>
+
+  <div id="mains" class="menu-panel">
+    <div class="menu-item">
+      <div class="menu-item-top"><span class="menu-item-name">Wagyu Fillet with Miso Butter</span><span class="menu-item-price">$85</span></div>
+      <p class="menu-item-desc">A5 Japanese wagyu, aged miso compound butter, daikon, black garlic jus</p>
+      <span class="menu-item-tag">Chef's Selection</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-top"><span class="menu-item-name">Moroccan Lamb Shank</span><span class="menu-item-price">$52</span></div>
+      <p class="menu-item-desc">Slow-braised 12 hours, ras el hanout, preserved lemon couscous, harissa</p>
+      <span class="menu-item-tag">Signature</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-top"><span class="menu-item-name">Line-Caught Sea Bass</span><span class="menu-item-price">$46</span></div>
+      <p class="menu-item-desc">Provençal ratatouille, saffron beurre blanc, crispy capers, fennel fronds</p>
+      <span class="menu-item-tag">Gluten-Free</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-top"><span class="menu-item-name">Wild Mushroom Risotto</span><span class="menu-item-price">$34</span></div>
+      <p class="menu-item-desc">Porcini, chanterelle, truffle oil, aged Parmigiano-Reggiano, chive</p>
+      <span class="menu-item-tag">Vegetarian</span>
+    </div>
+  </div>
+
+  <div id="desserts" class="menu-panel">
+    <div class="menu-item">
+      <div class="menu-item-top"><span class="menu-item-name">Dark Chocolate Fondant</span><span class="menu-item-price">$16</span></div>
+      <p class="menu-item-desc">72% Valrhona, salted caramel, tahini ice cream, toasted sesame</p>
+      <span class="menu-item-tag">Signature</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-top"><span class="menu-item-name">Matcha Panna Cotta</span><span class="menu-item-price">$14</span></div>
+      <p class="menu-item-desc">Ceremonial matcha, yuzu curd, raspberry coulis, sesame tuile</p>
+      <span class="menu-item-tag">Vegan Option</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-top"><span class="menu-item-name">Moroccan Pastilla</span><span class="menu-item-price">$15</span></div>
+      <p class="menu-item-desc">Sweet filo, almond cream, orange blossom, rose water, icing sugar</p>
+      <span class="menu-item-tag">Seasonal</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-top"><span class="menu-item-name">Gelato Trio</span><span class="menu-item-price">$12</span></div>
+      <p class="menu-item-desc">Daily rotating flavors from our artisan gelato counter, seasonal fruits</p>
+      <span class="menu-item-tag">Gluten-Free</span>
+    </div>
+  </div>
+
+  <div id="drinks" class="menu-panel">
+    <div class="menu-item">
+      <div class="menu-item-top"><span class="menu-item-name">Noir Signature Negroni</span><span class="menu-item-price">$18</span></div>
+      <p class="menu-item-desc">Campari, Hendrick's gin, sweet vermouth, orange peel, gold dust</p>
+      <span class="menu-item-tag">Signature</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-top"><span class="menu-item-name">Saffron Martini</span><span class="menu-item-price">$22</span></div>
+      <p class="menu-item-desc">Beluga vodka, saffron honey syrup, lemon, edible gold leaf</p>
+      <span class="menu-item-tag">Premium</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-top"><span class="menu-item-name">Wine Pairing — 3 Course</span><span class="menu-item-price">$65</span></div>
+      <p class="menu-item-desc">Curated by our sommelier, featuring old and new world labels, 3 pours</p>
+      <span class="menu-item-tag">Sommelier's Pick</span>
+    </div>
+    <div class="menu-item">
+      <div class="menu-item-top"><span class="menu-item-name">Japanese Whisky Flight</span><span class="menu-item-price">$48</span></div>
+      <p class="menu-item-desc">Yamazaki 12, Hibiki Harmony, Nikka From the Barrel — 25ml each</p>
+      <span class="menu-item-tag">Premium</span>
+    </div>
+  </div>
+</section>
+
+<div class="divider"><div class="div-line"></div><div class="div-diamond"></div><div class="div-line"></div></div>
+
+<!-- EXPERIENCE -->
+<section class="experience" id="experience">
+  <div class="exp-bg"></div>
+  <div class="exp-inner">
+    <div class="reveal">
+      <p class="about-tag">What We Offer</p>
+      <h2 class="about-title">Beyond a <em>meal.</em><br>An experience<br>to remember.</h2>
+      <p class="about-text" style="margin-top:20px">Every detail at NOIR is considered. The acoustics, the temperature, the lighting — all calibrated so you focus on what matters: the company and the cuisine.</p>
+      <div class="about-line"></div>
+      <a href="#reserve" class="btn-primary">Book the Experience</a>
+    </div>
+    <div class="exp-cards reveal">
+      <div class="exp-card">
+        <div class="exp-card-icon"><div class="exp-icon-inner"></div></div>
+        <div class="exp-card-title">Chef's Table</div>
+        <p class="exp-card-text">An intimate 6-seat counter with an unobstructed view of the kitchen. Watch the performance of 12 courses unfold before you.</p>
+      </div>
+      <div class="exp-card">
+        <div class="exp-card-icon"><div class="exp-icon-inner"></div></div>
+        <div class="exp-card-title">Private Dining</div>
+        <p class="exp-card-text">Our cellar room accommodates up to 20 guests. A dedicated sommelier and custom menu crafted for your occasion.</p>
+      </div>
+      <div class="exp-card">
+        <div class="exp-card-icon"><div class="exp-icon-inner"></div></div>
+        <div class="exp-card-title">Wine Cellar Tours</div>
+        <p class="exp-card-text">Explore our 4,000-bottle cellar with our head sommelier. Tastings and pairings tailored to your palate.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section id="gallery" style="padding:120px 60px 60px;background:var(--black)">
+  <div class="section-header reveal" style="margin-bottom:40px">
+    <p class="section-tag">A Glimpse Inside</p>
+    <h2 class="section-title">The <em>Ambiance</em></h2>
+  </div>
+  <div class="gallery-grid reveal">
+    <div class="gallery-item">
+      <div class="gallery-content">
+        <div class="gallery-deco">
+          <div class="div-diamond"></div>
+          <span style="font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold);font-size:20px">The Main Hall</span>
+          <span class="gallery-deco-text">60 seats &middot; candlelit evenings</span>
+        </div>
+      </div>
+      <div class="gallery-overlay"></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-content">
+        <div class="gallery-deco">
+          <div class="div-diamond"></div>
+          <span style="font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold)">The Kitchen</span>
+        </div>
+      </div>
+      <div class="gallery-overlay"></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-content">
+        <div class="gallery-deco">
+          <div class="div-diamond"></div>
+          <span style="font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold)">The Wine Cellar</span>
+        </div>
+      </div>
+      <div class="gallery-overlay"></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-content">
+        <div class="gallery-deco">
+          <div class="div-diamond"></div>
+          <span style="font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold)">Chef's Table</span>
+        </div>
+      </div>
+      <div class="gallery-overlay"></div>
+    </div>
+    <div class="gallery-item">
+      <div class="gallery-content">
+        <div class="gallery-deco">
+          <div class="div-diamond"></div>
+          <span style="font-family:'Cormorant Garamond',serif;font-style:italic;color:var(--gold)">Private Dining</span>
+        </div>
+      </div>
+      <div class="gallery-overlay"></div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <div class="testi-inner reveal">
+    <p class="section-tag">Guest Voices</p>
+    <div id="testiText" class="testi-quote">"An extraordinary journey through world cuisine. The lamb shank alone justifies the pilgrimage. NOIR has redefined what fine dining means in this city."</div>
+    <p id="testiAuthor" class="testi-author">— Fatima Al-Rashid, Gourmet Traveller</p>
+    <div class="testi-stars">
+      <div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div><div class="star"></div>
+    </div>
+    <div class="testi-arrows">
+      <button class="testi-arrow" onclick="prevTesti()">&#8592;</button>
+      <button class="testi-arrow" onclick="nextTesti()">&#8594;</button>
+    </div>
+    <div class="testi-nav">
+      <div class="testi-dot active" onclick="goTesti(0)"></div>
+      <div class="testi-dot" onclick="goTesti(1)"></div>
+      <div class="testi-dot" onclick="goTesti(2)"></div>
+    </div>
+  </div>
+</section>
+
+<!-- HOURS & LOCATION -->
+<section class="hours" id="contact">
+  <div class="section-header reveal">
+    <p class="section-tag">Visit Us</p>
+    <h2 class="section-title">Hours &amp; <em>Location</em></h2>
+  </div>
+  <div class="hours-grid reveal">
+    <div class="hours-cell">
+      <div class="hours-day">Monday &ndash; Tuesday</div>
+      <div class="hours-closed">Closed</div>
+    </div>
+    <div class="hours-cell">
+      <div class="hours-day">Wednesday &ndash; Thursday</div>
+      <div class="hours-time">6pm &ndash; 11pm</div>
+    </div>
+    <div class="hours-cell">
+      <div class="hours-day">Friday &ndash; Sunday</div>
+      <div class="hours-time">5pm &ndash; 12am</div>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:40px" class="reveal">
+    <p style="font-size:12px;color:var(--muted);letter-spacing:2px">14 Rue de la Lumière, Old Quarter &nbsp;&middot;&nbsp; +92 42 111 NOIR</p>
+    <p style="font-size:12px;color:var(--muted);letter-spacing:1px;margin-top:8px">reservations@noirrestaurant.com</p>
+  </div>
+</section>
+
+<div class="divider"><div class="div-line"></div><div class="div-diamond"></div><div class="div-line"></div></div>
+
+<!-- RESERVATIONS -->
+<section class="reservations" id="reserve">
+  <div class="section-header reveal">
+    <p class="section-tag">Reservations</p>
+    <h2 class="section-title">Reserve Your <em>Evening</em></h2>
+  </div>
+  <p class="res-subtitle reveal">We recommend booking at least 72 hours in advance. For parties of 8 or more, please contact us directly.</p>
+  <div class="res-form reveal">
+    <div>
+      <label class="field-label">First Name</label>
+      <input class="field-input" type="text" placeholder="Your name">
+    </div>
+    <div>
+      <label class="field-label">Last Name</label>
+      <input class="field-input" type="text" placeholder="Family name">
+    </div>
+    <div>
+      <label class="field-label">Email</label>
+      <input class="field-input" type="email" placeholder="your@email.com">
+    </div>
+    <div>
+      <label class="field-label">Phone</label>
+      <input class="field-input" type="tel" placeholder="+92 300 0000000">
+    </div>
+    <div>
+      <label class="field-label">Date</label>
+      <input class="field-input" type="date">
+    </div>
+    <div>
+      <label class="field-label">Time</label>
+      <select class="field-input">
+        <option>6:00 PM</option><option>6:30 PM</option><option>7:00 PM</option>
+        <option>7:30 PM</option><option>8:00 PM</option><option>8:30 PM</option>
+        <option>9:00 PM</option><option>9:30 PM</option><option>10:00 PM</option>
+      </select>
+    </div>
+    <div>
+      <label class="field-label">Guests</label>
+      <select class="field-input">
+        <option>1 Guest</option><option>2 Guests</option><option>3 Guests</option>
+        <option>4 Guests</option><option>5 Guests</option><option>6 Guests</option><option>7 Guests</option>
+      </select>
+    </div>
+    <div>
+      <label class="field-label">Occasion</label>
+      <select class="field-input">
+        <option>Just Dining</option><option>Birthday</option><option>Anniversary</option>
+        <option>Business Dinner</option><option>Proposal</option><option>Other</option>
+      </select>
+    </div>
+    <div class="res-form-full">
+      <label class="field-label">Special Requests</label>
+      <textarea class="field-input" placeholder="Dietary requirements, allergies, or special arrangements..."></textarea>
+    </div>
+  </div>
+  <button class="res-submit reveal" onclick="submitReservation()">Confirm Reservation</button>
+  <p class="res-note reveal">A confirmation will be sent to your email within 2 hours of booking.</p>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">NOIR</div>
+      <p class="footer-tagline">Where the world converges on one table. A sanctuary of flavor, ceremony, and memory.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Navigate</div>
+      <ul class="footer-links">
+        <li><a href="#about">Our Story</a></li>
+        <li><a href="#menu">Menu</a></li>
+        <li><a href="#experience">Experiences</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#reserve">Reservations</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Experiences</div>
+      <ul class="footer-links">
+        <li><a href="#experience">Chef's Table</a></li>
+        <li><a href="#experience">Private Dining</a></li>
+        <li><a href="#experience">Wine Cellar</a></li>
+        <li><a href="#">Events</a></li>
+        <li><a href="#">Gift Cards</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Contact</div>
+      <ul class="footer-links">
+        <li><a href="#">14 Rue de la Lumière</a></li>
+        <li><a href="#">Old Quarter</a></li>
+        <li><a href="tel:+924211NOIR">+92 42 111 NOIR</a></li>
+        <li><a href="mailto:reservations@noirrestaurant.com">reservations@noirrestaurant.com</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span class="footer-copy">&copy; 2025 NOIR Restaurant &middot; All rights reserved</span>
+    <div class="footer-social">
+      <a href="#" class="social-link" title="LinkedIn">in</a>
+      <a href="#" class="social-link" title="Instagram">ig</a>
+      <a href="#" class="social-link" title="Facebook">fb</a>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast">&#10003; Reservation Request Sent</div>
+
+<script>
+// Custom cursor
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0,rafId;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cursor.style.left=mx+'px';cursor.style.top=my+'px'});
+function animRing(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=Math.round(rx)+'px';ring.style.top=Math.round(ry)+'px';rafId=requestAnimationFrame(animRing)}
+animRing();
+document.querySelectorAll('a,button,.menu-item,.gallery-item,.testi-arrow,.testi-dot').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.width='16px';cursor.style.height='16px';ring.style.width='48px';ring.style.height='48px'});
+  el.addEventListener('mouseleave',()=>{cursor.style.width='8px';cursor.style.height='8px';ring.style.width='32px';ring.style.height='32px'});
+});
+
+// Nav scroll effect
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{nav.classList.toggle('scrolled',window.scrollY>60)},{passive:true});
+
+// Scroll reveal
+const obs=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');obs.unobserve(e.target)}})
+},{threshold:0.12});
+document.querySelectorAll('.reveal').forEach(r=>obs.observe(r));
+
+// Menu tabs
+function switchMenu(id,btn){
+  document.querySelectorAll('.menu-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.menu-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// Testimonials
+const testis=[
+  {q:'"An extraordinary journey through world cuisine. The lamb shank alone justifies the pilgrimage. NOIR has redefined what fine dining means in this city."',a:'— Fatima Al-Rashid, Gourmet Traveller'},
+  {q:'"I have dined at three-star establishments across Europe and Asia. NOIR stands among them effortlessly. The chef\'s table experience is unmissable."',a:'— James Whitmore, The Weekend Magazine'},
+  {q:'"The saffron martini, the wagyu, the chocolate fondant — each course a revelation. This is why we travel. This is why we eat."',a:'— Yuki Tanaka, Bon Vivant Asia'}
+];
+let ti=0;
+function updateTesti(){
+  const t=document.getElementById('testiText'),a=document.getElementById('testiAuthor');
+  t.style.opacity='0';a.style.opacity='0';
+  setTimeout(()=>{
+    t.textContent=testis[ti].q;a.textContent=testis[ti].a;
+    t.style.opacity='1';a.style.opacity='1';
+  },300);
+  document.querySelectorAll('.testi-dot').forEach((d,i)=>d.classList.toggle('active',i===ti));
+}
+function nextTesti(){ti=(ti+1)%testis.length;updateTesti()}
+function prevTesti(){ti=(ti-1+testis.length)%testis.length;updateTesti()}
+function goTesti(i){ti=i;updateTesti()}
+setInterval(nextTesti,7000);
+
+// Reservation form
+function submitReservation(){
+  const toast=document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(()=>toast.classList.remove('show'),3500);
+}
+
+// Smooth anchor scroll with offset
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const id=a.getAttribute('href').slice(1);
+    const el=document.getElementById(id);
+    if(el){e.preventDefault();window.scrollTo({top:el.offsetTop-80,behavior:'smooth'})}
+  });
+});
+</script>
+</body>
+</html>
